@@ -1,42 +1,103 @@
-import { useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 // Giả sử các components UI này đã được định nghĩa
-import { useSelector } from "react-redux";
-import Dropdown from "../../components/ui/Dropdown";
+import { motion } from "motion/react";
+import { IoIosCloudUpload } from "react-icons/io";
+import { useDispatch, useSelector } from "react-redux";
 import InputCalendar from "../../components/ui/InputCalendar";
-import InputFile from "../../components/ui/InputFile";
 import InputNumber from "../../components/ui/InputNumber";
 import InputText from "../../components/ui/InputText";
 import Validator from "../../components/ui/Validator";
 import {
-  addressOptions,
-  identificationTypeOptions,
-  occupationOptions,
-  phoneEmailOptions,
-  preferredOptions,
-} from "../../constants/profile";
-import type { RootState } from "../../store";
+  CONTAINER_VARIANTS,
+  ITEM_VARIANTS,
+} from "../../shared/config/animation";
+import type { AppDispatch, RootState } from "../../store";
+import { getMeThunk } from "../../store/user-store";
+import { calculateAge, normalizeToISODate } from "../../utils/date";
 import ProfileWrapper from "./ProfileWrapper";
 
 const ProfilePage = () => {
-  const [selected, setSelected] = useState<number | string>("personal");
-  // Các state quản lý dữ liệu Multiple sẽ phức tạp hơn, ở đây ta dùng state đơn giản cho demo
-  const [emailType, setEmailType] = useState<number | string>(
-    phoneEmailOptions[1].value,
-  );
   const { currentUser } = useSelector((state: RootState) => state.user);
   const [firstName, setFirstName] = useState(currentUser?.firstName);
   const [maidenName, setMaidenName] = useState(currentUser?.maidenName);
   const [lastName, setLastName] = useState(currentUser?.lastName);
-  const [email, setEmail] = useState(currentUser?.email);
   const [birthDate, setBirthDate] = useState(currentUser?.birthDate);
-  const [phone, setPhone] = useState(currentUser?.phone);
-  const [address, setAddress] = useState(currentUser?.address);
-  const [age, setAge] = useState(currentUser?.age);
+  const [age, setAge] = useState(0);
+  const [image, setImage] = useState(currentUser?.image);
+
+  const handleUploadImage = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Giới hạn dung lượng (nếu muốn)
+    if (file.size > 800 * 1024) {
+      alert("Ảnh vượt quá 800KB!");
+      return;
+    }
+
+    const preview = URL.createObjectURL(file);
+    setImage(preview);
+  };
+
+  const dispatch = useDispatch<AppDispatch>();
+  useEffect(() => {
+    if (!currentUser) {
+      dispatch(getMeThunk())
+        .unwrap()
+        .then((res) => {
+          setFirstName(res.firstName);
+          setLastName(res.lastName);
+          setMaidenName(res.maidenName);
+          setBirthDate(normalizeToISODate(res.birthDate));
+          setImage(res.image);
+          setAge(calculateAge(res.birthDate) ?? 0);
+        });
+    }
+  }, [dispatch, currentUser]);
 
   return (
-    <div className="flex flex-col gap-4">
+    <motion.div
+      initial="hidden"
+      animate="show"
+      variants={CONTAINER_VARIANTS}
+      className="flex flex-col gap-4"
+    >
+      <div className="flex gap-3">
+        <img
+          src={image}
+          alt="a"
+          height={100}
+          width={100}
+          className="rounded-2xl border border-gray-200"
+        />
+        <input
+          type="file"
+          accept="image/png, image/jpeg, image/gif"
+          id="upload-image"
+          className="hidden"
+          onChange={handleUploadImage}
+        />
+        <div className="flex flex-col">
+          <div className="flex flex-col">
+            <h3>Profile picture</h3>
+            <small>JPG, GIF or PNG. Max size of 800KB</small>
+          </div>
+          <div className="flex gap-2 pt-4">
+            <button
+              onClick={() => document.getElementById("upload-image")?.click()}
+              className="flex items-center gap-2 rounded-md bg-blue-900 px-4 py-2 font-semibold text-white transition duration-150 hover:bg-blue-700"
+            >
+              <IoIosCloudUpload /> Upload picture
+            </button>
+            <button className="rounded-md border border-gray-300 bg-white px-4 py-2 font-semibold text-slate-300 transition duration-150 hover:bg-blue-700">
+              Delete
+            </button>
+          </div>
+        </div>
+      </div>
+
       {/* 1. Basic Information (Đã có sẵn) */}
-      <ProfileWrapper title="Basic Information">
+      <ProfileWrapper variants={ITEM_VARIANTS} title="Basic Information">
         <Validator label="First Name" isRequired elementId="first_name">
           <InputText
             id="first_name"
@@ -65,178 +126,22 @@ const ProfilePage = () => {
           <InputCalendar
             id="date_of_birth"
             value={birthDate}
+            onChange={(e) => setBirthDate(normalizeToISODate(e.target.value))}
             placeholder="dd/mm/yyyy"
           />
         </Validator>
         <Validator label="Age" elementId="age">
-          <InputNumber id="age" value={age} placeholder="Enter your Age" />
+          <InputNumber
+            id="age"
+            readOnly
+            disabled
+            value={age}
+            className="bg-slate-300!"
+            placeholder="Enter your Age"
+          />
         </Validator>
       </ProfileWrapper>
-
-      {/* 2. Addresses (Đã có sẵn) */}
-      {currentUser && currentUser.address && (
-        <ProfileWrapper title="Addresses">
-          <Validator label="Country" isRequired elementId="country">
-            <InputText
-              id="country"
-              value={address?.country}
-              placeholder="Enter Country"
-            />
-          </Validator>
-          <Validator label="City" isRequired elementId="city">
-            <InputText
-              id="city"
-              placeholder="Enter City"
-              value={address?.city}
-            />
-          </Validator>
-          <Validator label="Street" isRequired elementId="street">
-            <InputText
-              id="street"
-              placeholder="Enter Street"
-              value={address?.address}
-            />
-          </Validator>
-          <Validator label="Postal code" elementId="postal_code">
-            <InputText
-              id="postal_code"
-              placeholder="Enter Postal code"
-              value={address?.postalCode}
-            />
-          </Validator>
-          <Validator label="Type" isRequired elementId="address_type">
-            <Dropdown
-              options={addressOptions}
-              value={selected}
-              onChange={setSelected}
-              placeholder="Select type"
-            />
-          </Validator>
-          <div />
-          <div className="flex justify-end sm:col-span-2">
-            <button className="rounded-md bg-blue-600 px-4 py-2 font-semibold text-white transition duration-150 hover:bg-blue-700">
-              Add Address
-            </button>
-          </div>
-        </ProfileWrapper>
-      )}
-
-      {/* 3. Emails (Multiple) */}
-      <ProfileWrapper title="Emails">
-        <Validator label="Email Address" isRequired elementId="email_address">
-          <InputText
-            id="email_address"
-            value={email}
-            placeholder="Enter email address"
-          />
-        </Validator>
-        <Validator label="Type" isRequired elementId="email_type">
-          <Dropdown
-            options={phoneEmailOptions}
-            value={emailType}
-            onChange={setEmailType}
-            placeholder="Select type"
-          />
-        </Validator>
-        <Validator label="Preferred" isRequired elementId="email_preferred">
-          <Dropdown
-            options={preferredOptions}
-            value={preferredOptions[0].value} // Mặc định là Yes
-            onChange={() => {}}
-            placeholder="Select preferred"
-          />
-        </Validator>
-        <div className="flex justify-end sm:col-span-2">
-          <button className="rounded-md bg-blue-600 px-4 py-2 font-semibold text-white transition duration-150 hover:bg-blue-700">
-            Add Email
-          </button>
-        </div>
-      </ProfileWrapper>
-
-      {/* 4. Phones (Multiple) */}
-      <ProfileWrapper title="Phones">
-        <Validator label="Phone Number" isRequired elementId="phone_number">
-          <InputText
-            id="phone_number"
-            value={phone}
-            placeholder="Enter phone number"
-          />
-        </Validator>
-        <Validator label="Type" isRequired elementId="phone_type">
-          <Dropdown
-            options={phoneEmailOptions}
-            value={phoneEmailOptions[1].value}
-            onChange={() => {}}
-            placeholder="Select type"
-          />
-        </Validator>
-        <Validator label="Preferred" isRequired elementId="phone_preferred">
-          <Dropdown
-            options={preferredOptions}
-            value={preferredOptions[0].value}
-            onChange={() => {}}
-            placeholder="Select preferred"
-          />
-        </Validator>
-        <div className="flex justify-end sm:col-span-2">
-          <button className="rounded-md bg-blue-600 px-4 py-2 font-semibold text-white transition duration-150 hover:bg-blue-700">
-            Add Phone
-          </button>
-        </div>
-      </ProfileWrapper>
-
-      {/* 5. Identification Documents (Multiple) */}
-      <ProfileWrapper
-        title="Identification Documents"
-        gridCols="grid-cols-1 md:grid-cols-3"
-      >
-        <Validator label="Type" isRequired elementId="doc_type">
-          <Dropdown
-            options={identificationTypeOptions}
-            value={identificationTypeOptions[1].value} // National ID Card
-            onChange={() => {}}
-            placeholder="Select Document Type"
-          />
-        </Validator>
-        <Validator label="Expiry Date" elementId="expiry_date">
-          <InputCalendar id="expiry_date" placeholder="dd/mm/yyyy" />
-        </Validator>
-        <Validator label="Upload Document" isRequired elementId="upload_doc">
-          <InputFile id="upload_doc" />
-        </Validator>
-        <div className="flex justify-end md:col-span-3">
-          <button className="rounded-md bg-blue-600 px-4 py-2 font-semibold text-white transition duration-150 hover:bg-blue-700">
-            Add Identification Document
-          </button>
-        </div>
-      </ProfileWrapper>
-
-      {/* 6. Occupation and Employment Information (Multiple) */}
-      <ProfileWrapper
-        title="Occupation and Employment Information"
-        gridCols="grid-cols-1 md:grid-cols-3"
-      >
-        <Validator label="Occupation" isRequired elementId="occupation">
-          <Dropdown
-            options={occupationOptions}
-            value={occupationOptions[0].value} // Unemployed
-            onChange={() => {}}
-            placeholder="Select Occupation"
-          />
-        </Validator>
-        <Validator label="From Date" isRequired elementId="from_date">
-          <InputCalendar id="from_date" placeholder="dd/mm/yyyy" />
-        </Validator>
-        <Validator label="To Date" elementId="to_date">
-          <InputCalendar id="to_date" placeholder="dd/mm/yyyy" />
-        </Validator>
-        <div className="flex justify-end md:col-span-3">
-          <button className="rounded-md bg-blue-600 px-4 py-2 font-semibold text-white transition duration-150 hover:bg-blue-700">
-            Add Occupation
-          </button>
-        </div>
-      </ProfileWrapper>
-    </div>
+    </motion.div>
   );
 };
 

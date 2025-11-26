@@ -1,8 +1,9 @@
-import { useState, type FC, type ReactNode } from "react";
-import { useDispatch } from "react-redux";
+import { useEffect, useState, type FC, type ReactNode } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
-import type { AppDispatch } from "../../store";
+import type { AppDispatch, RootState } from "../../store";
 import { logout } from "../../store/user-store";
+import { fireAlertError } from "../../utils/alert";
 import Footer from "./Footer";
 import Header from "./Header";
 import Sidebar from "./Sidebar";
@@ -15,6 +16,12 @@ const UserLayout: FC<UserLayoutProps> = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();
   const dispatch = useDispatch<AppDispatch>();
+  const { error } = useSelector((state: RootState) => state.app);
+  useEffect(() => {
+    if (error) {
+      fireAlertError(error);
+    }
+  }, [error]);
 
   return (
     <div className="bg-gray-50 antialiased dark:bg-gray-900">

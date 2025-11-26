@@ -29,14 +29,14 @@ const buildQuery = (params?: Params) => {
 };
 
 const defaultHeader = () => {
-  // const token = `Bearer ${getToken()}`;
-  const defaultObject = {
+  const token = localStorage.getItem('token');
+  let defaultObject = {
     "Content-Type": "application/json",
   };
 
-  // if (token) {
-  //   defaultObject = Object.assign({ Authorization: token }, defaultObject);
-  // }
+  if (token) {
+    defaultObject = Object.assign({ Authorization: `Bearer ${token}` }, defaultObject);
+  }
 
   return defaultObject;
 };
@@ -91,7 +91,7 @@ export const api = {
     }).then(handleResponse),
 
   post: (url: string, body?: object, headers?: HeadersInit) =>
-    fetch(apiUrl + url, {
+    fetch(`${apiUrl}${url}`, {
       method: "POST",
       headers: {
         ...defaultHeader(),

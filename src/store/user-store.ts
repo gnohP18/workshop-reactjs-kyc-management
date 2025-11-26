@@ -1,19 +1,16 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { api } from "../api/axios";
 import type { AuthResponse, Role, User } from "../types";
+import { setErrorGlobal } from "./app-store";
 
-export const getMeThunk = createAsyncThunk("userSlice/getMe", async (params, { rejectWithValue }) => {
-  const res = await fetch("https://dummyjson.com/auth/me", {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `${localStorage.getItem('token')}`
-    },
-  })
-    .then(res => res.json())
-    .catch(err => rejectWithValue(err));
-
-  return res as User;
-});
+export const getMeThunk = createAsyncThunk("userSlice/getMe",
+  async (params, { dispatch, rejectWithValue }) =>
+    await api.get('/auth/me')
+      .then(res => res)
+      .catch(err => {
+        rejectWithValue(err)
+        dispatch(setErrorGlobal(err))
+      }))
 
 type State = {
   isLoading: boolean;
@@ -72,8 +69,7 @@ const userSlice = createSlice({
       .addCase(getMeThunk.fulfilled, (state, action) => {
         state.isLoading = false;
         state.currentUser = action.payload;
-        console.log(action.payload);
-
+        state.currentUser.role = action.payload.username === 'emilys' ? "officer" : "user";
         state.error = null;
       })
       .addCase(getMeThunk.rejected, (state, action) => {

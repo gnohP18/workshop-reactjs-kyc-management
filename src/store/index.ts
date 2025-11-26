@@ -1,9 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
+import { appReducer } from "./app-store";
 import { userReducer } from "./user-store";
 
 export const store = configureStore({
   reducer: {
     user: userReducer,
+    app: appReducer
   },
 });
 

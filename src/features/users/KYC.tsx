@@ -1,130 +1,51 @@
-import { useState } from "react";
+import { motion } from "motion/react";
 import Dropdown from "../../components/ui/Dropdown";
-import InputNumber from "../../components/ui/InputNumber";
 import InputText from "../../components/ui/InputText";
 import Validator from "../../components/ui/Validator";
 import {
-  assetTypeOptions,
   experienceOptions,
-  incomeTypeOptions,
-  liabilityTypeOptions,
   riskToleranceOptions,
-  sourceOfWealthOptions,
 } from "../../constants/profile";
+import { CONTAINER_VARIANTS } from "../../shared/config/animation";
+import AddressWrapper from "./AddressWrapper";
+import AssetBWrapper from "./AssetBWrapper";
+import EmailsWrapper from "./EmailsWrapper";
+import IdentificationDocumentsWrapper from "./IdentificationDocumentsWrapper";
+import IncomeAWrapper from "./IncomeAWrapper";
+import LiabilitiesCWrapper from "./LiabilitiesCWrapper";
+import OccupationEmploymentWrapper from "./OccupationEmploymentWrapper";
+import PhonesWrapper from "./PhoneWrapper";
 import ProfileWrapper from "./ProfileWrapper";
+import SourceOfWealthWrapper from "./SourceOfWealthWrapper";
 
 const KYC = () => {
-  const [selectedAsset, setSelectedAsset] = useState<number | string>("bond");
-
   return (
-    <div className="flex flex-col gap-4">
+    <motion.div variants={CONTAINER_VARIANTS} className="flex flex-col gap-4">
+      {/* 2. Addresses */}
+      <AddressWrapper />
+
+      {/* 3. Emails */}
+      <EmailsWrapper />
+
+      {/* 4.Phone */}
+      <PhonesWrapper />
+
+      {/* 5. Identification Documents (Multiple) */}
+      <IdentificationDocumentsWrapper />
+
+      {/* 6. Occupation and Employment Information (Multiple) */}
+      <OccupationEmploymentWrapper />
+
       {/* 7. Financial Status - Incomes (A) (Multiple) */}
-      <ProfileWrapper title="Financial Status - Incomes (A)">
-        <Validator label="Type" elementId="income_type">
-          <Dropdown
-            options={incomeTypeOptions}
-            value={incomeTypeOptions[0].value} // Salary
-            onChange={() => {}}
-            placeholder="Select Income Type"
-          />
-        </Validator>
-        <Validator label="Amount (Currency)" elementId="income_amount">
-          <InputNumber id="income_amount" placeholder="Enter amount" />
-        </Validator>
-        <div className="flex justify-end sm:col-span-2">
-          <button className="rounded-md bg-blue-600 px-4 py-2 font-semibold text-white transition duration-150 hover:bg-blue-700">
-            Add Income
-          </button>
-        </div>
-      </ProfileWrapper>
+      <IncomeAWrapper />
 
       {/* 8. Financial Status - Assets (B) (Multiple) */}
-      <ProfileWrapper title="Financial Status - Assets (B)">
-        <Validator label="Type" elementId="asset_type">
-          <Dropdown
-            options={assetTypeOptions}
-            value={selectedAsset}
-            onChange={setSelectedAsset} // Bond
-            placeholder="Select Asset Type"
-          />
-        </Validator>
-        <Validator label="Amount (Currency)" elementId="asset_amount">
-          <InputNumber id="asset_amount" placeholder="Enter amount" />
-        </Validator>
-        <div className="flex justify-end sm:col-span-2">
-          <button className="rounded-md bg-blue-600 px-4 py-2 font-semibold text-white transition duration-150 hover:bg-blue-700">
-            Add Asset
-          </button>
-        </div>
-      </ProfileWrapper>
+      <AssetBWrapper />
 
       {/* 9. Financial Status - Liabilities (C) (Multiple) */}
-      <ProfileWrapper title="Financial Status - Liabilities (C)">
-        <Validator label="Type" elementId="liability_type">
-          <Dropdown
-            options={liabilityTypeOptions}
-            value={liabilityTypeOptions[0].value} // Personal Loan
-            onChange={() => {}}
-            placeholder="Select Liability Type"
-          />
-        </Validator>
-        <Validator label="Amount (Currency)" elementId="liability_amount">
-          <InputNumber id="liability_amount" placeholder="Enter amount" />
-        </Validator>
-
-        {/* Total Liabilities (Read-only) */}
-        <div className="flex flex-col">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Total Liabilities
-          </label>
-          <InputText
-            id="total_liabilities"
-            value="Calculated Total"
-            readOnly
-            className="bg-gray-100 text-gray-500 dark:bg-gray-700"
-          />
-        </div>
-
-        <div className="flex justify-end sm:col-span-2">
-          <button className="rounded-md bg-blue-600 px-4 py-2 font-semibold text-white transition duration-150 hover:bg-blue-700">
-            Add Liability
-          </button>
-        </div>
-      </ProfileWrapper>
-
+      <LiabilitiesCWrapper />
       {/* 10. Financial Status - Source of Wealth (D) (Multiple) */}
-      <ProfileWrapper title="Financial Status - Source of Wealth (D)">
-        <Validator label="Type" elementId="source_type">
-          <Dropdown
-            options={sourceOfWealthOptions}
-            value={sourceOfWealthOptions[0].value} // Inheritance
-            onChange={() => {}}
-            placeholder="Select Source Type"
-          />
-        </Validator>
-        <Validator label="Amount (Currency)" elementId="source_amount">
-          <InputNumber id="source_amount" placeholder="Enter amount" />
-        </Validator>
-
-        {/* Total Source of Wealth (Read-only) */}
-        <div className="flex flex-col">
-          <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Total Source of Wealth
-          </label>
-          <InputText
-            id="total_source"
-            value="Calculated Total"
-            readOnly
-            className="bg-gray-100 text-gray-500 dark:bg-gray-700"
-          />
-        </div>
-
-        <div className="flex justify-end sm:col-span-2">
-          <button className="rounded-md bg-blue-600 px-4 py-2 font-semibold text-white transition duration-150 hover:bg-blue-700">
-            Add Source of Wealth
-          </button>
-        </div>
-      </ProfileWrapper>
+      <SourceOfWealthWrapper />
 
       {/* 11. Net Worth (Read-only) */}
       <ProfileWrapper title="Net Worth">
@@ -164,7 +85,12 @@ const KYC = () => {
           />
         </Validator>
       </ProfileWrapper>
-    </div>
+      <div className="flex items-center justify-end py-2">
+        <button className="rounded-xl border border-blue-950 bg-blue-950 px-3 py-2 text-white">
+          Submit
+        </button>
+      </div>
+    </motion.div>
   );
 };
 

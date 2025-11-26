@@ -6,6 +6,7 @@ import Validator from "../../components/ui/Validator";
 import type { AppDispatch } from "../../store";
 import { login } from "../../store/user-store";
 import type { AuthResponse } from "../../types";
+import { authService } from "./auth.service";
 
 type Form = { username: string; password: string };
 
@@ -20,17 +21,7 @@ const LoginPage = () => {
 
   const onSubmit = async (data: Form) => {
     try {
-      const res = await fetch("https://dummyjson.com/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: data.username,
-          password: data.password,
-          expiresInMins: 30,
-        }),
-      });
-
-      const dataRes = await res.json();
+      const dataRes = await authService.login(data.username, data.password, 30);
 
       const userLogin: AuthResponse = {
         id: dataRes.id,
