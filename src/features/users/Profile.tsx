@@ -1,27 +1,26 @@
-import { useEffect, useState, type ChangeEvent } from "react";
-// Giả sử các components UI này đã được định nghĩa
+import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "motion/react";
+import { useEffect, useState, type ChangeEvent } from "react";
+import { useForm } from "react-hook-form";
 import { IoIosCloudUpload } from "react-icons/io";
 import { useDispatch, useSelector } from "react-redux";
 import InputCalendar from "../../components/ui/InputCalendar";
 import InputNumber from "../../components/ui/InputNumber";
 import InputText from "../../components/ui/InputText";
 import Validator from "../../components/ui/Validator";
+import { profileSchema } from "../../schemas/profile.schema";
 import {
   CONTAINER_VARIANTS,
   ITEM_VARIANTS,
 } from "../../shared/config/animation";
 import type { AppDispatch, RootState } from "../../store";
 import { getMeThunk } from "../../store/user-store";
+import { fireSuccessAlert } from "../../utils/alert";
 import { calculateAge, normalizeToISODate } from "../../utils/date";
 import ProfileWrapper from "./ProfileWrapper";
 
 const ProfilePage = () => {
   const { currentUser } = useSelector((state: RootState) => state.user);
-  const [firstName, setFirstName] = useState(currentUser?.firstName);
-  const [maidenName, setMaidenName] = useState(currentUser?.maidenName);
-  const [lastName, setLastName] = useState(currentUser?.lastName);
-  const [birthDate, setBirthDate] = useState(currentUser?.birthDate);
   const [age, setAge] = useState(0);
   const [image, setImage] = useState(currentUser?.image);
 
@@ -39,21 +38,43 @@ const ProfilePage = () => {
     setImage(preview);
   };
 
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      firstName: currentUser?.firstName ?? "",
+      lastName: currentUser?.lastName ?? "",
+      maidenName: currentUser?.maidenName ?? "",
+      birthDate: currentUser?.birthDate ?? "",
+      age: currentUser ? calculateAge(currentUser.birthDate) : 0,
+      image: currentUser?.image ?? "",
+    },
+  });
+
   const dispatch = useDispatch<AppDispatch>();
   useEffect(() => {
     if (!currentUser) {
       dispatch(getMeThunk())
         .unwrap()
         .then((res) => {
-          setFirstName(res.firstName);
-          setLastName(res.lastName);
-          setMaidenName(res.maidenName);
-          setBirthDate(normalizeToISODate(res.birthDate));
+          setValue("firstName", res.firstName);
+          setValue("lastName", res.lastName);
+          setValue("maidenName", res.maidenName);
+          setValue("birthDate", normalizeToISODate(res.birthDate));
           setImage(res.image);
           setAge(calculateAge(res.birthDate) ?? 0);
         });
     }
-  }, [dispatch, currentUser]);
+  }, [dispatch, currentUser, setValue]);
+
+  const onSubmit = handleSubmit((data) => {
+    console.log(data);
+    fireSuccessAlert("Save profile successfully");
+  });
 
   return (
     <motion.div
@@ -95,52 +116,73 @@ const ProfilePage = () => {
           </div>
         </div>
       </div>
-
-      {/* 1. Basic Information (Đã có sẵn) */}
-      <ProfileWrapper variants={ITEM_VARIANTS} title="Basic Information">
-        <Validator label="First Name" isRequired elementId="first_name">
-          <InputText
-            id="first_name"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            placeholder="Enter your First name"
-          />
-        </Validator>
-        <Validator label="Last Name" isRequired elementId="last_name">
-          <InputText
-            id="last_name"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            placeholder="Enter your Last name"
-          />
-        </Validator>
-        <Validator label="Middle Name" elementId="middle_name">
-          <InputText
-            id="middle_name"
-            value={maidenName}
-            onChange={(e) => setMaidenName(e.target.value)}
-            placeholder="Enter your Middle name"
-          />
-        </Validator>
-        <Validator label="Date of birth" isRequired elementId="date_of_birth">
-          <InputCalendar
-            id="date_of_birth"
-            value={birthDate}
-            onChange={(e) => setBirthDate(normalizeToISODate(e.target.value))}
-            placeholder="dd/mm/yyyy"
-          />
-        </Validator>
-        <Validator label="Age" elementId="age">
-          <InputNumber
-            id="age"
-            readOnly
-            disabled
-            value={age}
-            className="bg-slate-300!"
-            placeholder="Enter your Age"
-          />
-        </Validator>
-      </ProfileWrapper>
+      <form onSubmit={onSubmit} className="flex flex-col gap-2">
+        {/* 1. Basic Information (Đã có sẵn) */}
+        <ProfileWrapper variants={ITEM_VARIANTS} title="Basic Information">
+          <Validator
+            label="First Name"
+            isRequired
+            elementId="first_name"
+            error={errors.firstName?.message}
+          >
+            <InputText
+              id="first_name"
+              {...register("firstName")}
+              placeholder="Enter your First name"
+            />
+          </Validator>
+          <Validator
+            label="Last Name"
+            isRequired
+            elementId="last_name"
+            error={errors.lastName?.message}
+          >
+            <InputText
+              id="last_name"
+              {...register("lastName")}
+              placeholder="Enter your Last name"
+            />
+          </Validator>
+          <Validator
+            label="Middle Name"
+            elementId="middle_name"
+            error={errors.maidenName?.message}
+          >
+            <InputText
+              id="middle_name"
+              {...register("maidenName")}
+              placeholder="Enter your Middle name"
+            />
+          </Validator>
+          <Validator
+            label="Date of birth"
+            isRequired
+            elementId="date_of_birth"
+            error={errors.birthDate?.message}
+          >
+            <InputCalendar
+              id="date_of_birth"
+              {...register("birthDate")}
+              placeholder="dd/mm/yyyy"
+            />
+          </Validator>
+          <Validator label="Age" elementId="age" error={errors.age?.message}>
+            <InputNumber
+              id="age"
+              readOnly
+              disabled
+              value={age}
+              className="bg-slate-300!"
+              placeholder="Enter your Age"
+            />
+          </Validator>
+        </ProfileWrapper>
+        <div className="flex w-full justify-start">
+          <button className="rounded-xl bg-cyan-700 px-4 py-3 text-white duration-300 hover:bg-cyan-300 hover:text-slate-700">
+            Save
+          </button>
+        </div>
+      </form>
     </motion.div>
   );
 };

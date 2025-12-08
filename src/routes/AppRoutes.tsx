@@ -8,6 +8,7 @@ import ReviewPage from "../features/review/ReviewPage";
 import ClientList from "../features/users/ClientList";
 import KYC from "../features/users/KYC";
 import Profile from "../features/users/Profile";
+import UserProfile from "../features/users/UserProfile";
 import { type RootState } from "../store";
 
 const RequireAuth = ({ children }: { children: ReactNode }) => {
@@ -77,7 +78,7 @@ export default function AppRoutes() {
             <RequireAuth>
               <RequireRole allowed={["officer"]}>
                 <OfficerLayout>
-                  <Profile />
+                  <UserProfile />
                 </OfficerLayout>
               </RequireRole>
             </RequireAuth>

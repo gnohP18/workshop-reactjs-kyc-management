@@ -22,5 +22,8 @@ export const fireAlertError = (error: ErrorObject) => {
       break;
 
   }
-
 }
+
+export const fireSuccessAlert = (message: string, html: string = "") => {
+  Swal.fire(message, html, "success")
+} 

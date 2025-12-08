@@ -86,6 +86,7 @@ const AddressWrapper = () => {
               <InputText
                 id={`country-${idx}`}
                 value={a.country}
+                name={`country_${idx}`}
                 placeholder="Enter Country"
                 onChange={(e) =>
                   handleChangeField(idx, "country", e.target.value)
@@ -98,6 +99,7 @@ const AddressWrapper = () => {
               <InputText
                 id={`city-${idx}`}
                 value={a.city}
+                name={`city_${idx}`}
                 placeholder="Enter City"
                 onChange={(e) => handleChangeField(idx, "city", e.target.value)}
               />
@@ -107,6 +109,7 @@ const AddressWrapper = () => {
             <Validator label="Street" isRequired elementId={`street-${idx}`}>
               <InputText
                 id={`street-${idx}`}
+                name={`street_${idx}`}
                 value={a.address}
                 placeholder="Enter Street"
                 onChange={(e) =>
@@ -119,6 +122,7 @@ const AddressWrapper = () => {
             <Validator label="Postal code" elementId={`postal-${idx}`}>
               <InputText
                 id={`postal-${idx}`}
+                name={`postal_${idx}`}
                 value={a.postalCode}
                 placeholder="Enter Postal code"
                 onChange={(e) =>

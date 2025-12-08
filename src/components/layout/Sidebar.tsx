@@ -1,6 +1,6 @@
 // File: Sidebar.tsx
 import { type FC, type ReactNode } from "react";
-import { FaUser, FaUsers, FaWpforms } from "react-icons/fa";
+import { FaUser, FaWpforms } from "react-icons/fa";
 import { FaMagnifyingGlass } from "react-icons/fa6";
 import { useSelector } from "react-redux";
 import { Link } from "react-router-dom";
@@ -31,12 +31,12 @@ const menuItemsByRole = (role: string) => {
           path: "/kyc",
           requiredRole: null,
         },
-        {
-          name: "Clients (Officer)",
-          icon: <FaUsers />,
-          path: "/clients",
-          requiredRole: "officer",
-        },
+        // {
+        //   name: "Clients (Officer)",
+        //   icon: <FaUsers />,
+        //   path: "/clients",
+        //   requiredRole: "officer",
+        // },
         {
           name: "Review (Officer)",
           icon: <FaMagnifyingGlass />,
