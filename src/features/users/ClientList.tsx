@@ -1,15 +1,77 @@
 import { motion } from "motion/react";
-import { useState } from "react";
-import KYCSearchBar from "../../components/ui/Table/KYCSearchBar";
+import { useEffect, useState } from "react";
+import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import LoadingPanel from "../../components/common/LoadingPanel";
+import UserTable from "../../components/ui/UserTable/UserTable";
 import { CONTAINER_VARIANTS } from "../../shared/config/animation";
+import type { User } from "../../types";
+import { UserService } from "./user.service";
+const LIMIT = 5;
 
 const ClientList = () => {
-  const [searchText, setSearchText] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [data, setData] = useState<User[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    const fetchList = async () => {
+      setIsLoading(true);
+      await UserService.getListUser({ limit: LIMIT, skip: (page - 1) * LIMIT })
+        .then((res) => {
+          setTotal(res.total);
+          const users = res.users;
+          setData(
+            users.map((el) => {
+              return {
+                ...el,
+              } as User;
+            }),
+          );
+        })
+        .finally(() => setIsLoading(false));
+    };
+
+    fetchList();
+  }, [page]);
+
+  const totalPages = Math.ceil(total / LIMIT);
+
+  if (isLoading) return <LoadingPanel />;
 
   return (
-    <motion.div variants={CONTAINER_VARIANTS} className="flow-root">
-      <KYCSearchBar searchText={searchText} onSearchChange={setSearchText} />
-      ClientList
+    <motion.div
+      initial="hidden"
+      animate="show"
+      variants={CONTAINER_VARIANTS}
+      className="flow-root"
+    >
+      <UserTable data={data} />
+      <div className="mt-4 flex w-full justify-center gap-3">
+        <p className="text-cyan-700">
+          Page {page}/{totalPages} - Total {total}
+        </p>
+
+        <button
+          onClick={() => setPage((p) => Math.max(1, p - 1))}
+          disabled={page === 1}
+          className={`flex items-center justify-center rounded-lg border border-slate-300 p-3 ${
+            page === 1 ? "cursor-not-allowed opacity-40" : ""
+          }`}
+        >
+          <FaArrowLeft />
+        </button>
+
+        <button
+          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          disabled={page === totalPages}
+          className={`flex items-center justify-center rounded-lg border border-slate-300 p-3 ${
+            page === totalPages ? "cursor-not-allowed opacity-40" : ""
+          }`}
+        >
+          <FaArrowRight />
+        </button>
+      </div>
     </motion.div>
   );
 };
